@@ -31,7 +31,7 @@ One Django 5.2 + Wagtail 7.4 codebase behind two production websites for a real 
 - **Motion that respects the reader.** A WebGL hero in three.js with custom shaders and GSAP text reveals. All of it backs off under `prefers-reduced-motion`.
 - **A newsroom the client's team uses daily.** The Django admin (Unfold) and the Wagtail admin merged into one panel, with an editorial workflow: reporters write, editors approve, and scheduling only publishes approved revisions.
 - **Internal security review.** An internal review across five security categories found 7 issues (3 high), all fixed with regression tests. Nonce-based CSP, extension and MIME checks on uploads, Google sign-in, django-axes and Cloudflare Turnstile.
-- **Operations on a small VPS.** Docker Compose behind Cloudflare on 1 vCPU and 4 GB. Deploys are pull-based: the server fetches an approved tag, so CI holds no server credentials. I found and fixed a deploy stuck retrying for two months and Docker images that grew quadratically with database dumps, which took the build cache from 23.95 GB to 442 MB.
+- **Operations on a small VPS.** Docker Compose on a VPS with 1 vCPU and 4 GB. Deploys are pull-based: the server fetches an approved tag, so CI holds no server credentials. I found and fixed a deploy stuck retrying for two months and Docker images that grew quadratically with database dumps, which took the build cache from 23.95 GB to 442 MB.
 - **Quality gates.** 823 tests, branch coverage enforced at 82% (83.5% today), CodeQL, pip-audit, secret scanning and a protected `master`.
 
 **Technologies:** Python · Django · Wagtail · PostgreSQL · HTMX · Alpine.js · Tailwind CSS · three.js · GSAP · Docker · Nginx · GitHub Actions
