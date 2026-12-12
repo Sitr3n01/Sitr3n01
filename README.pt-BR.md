@@ -8,13 +8,13 @@ Brasília, DF · [Portfólio](https://sitr3n01.github.io/) · [zegilfarias@outlo
 
 </div>
 
-Desenvolvo e mantenho software de ponta a ponta, da modelagem de dados e interface aos testes, deploy e operação. Para um cliente real, cuido de uma plataforma Django + Wagtail que atende dois sites em produção e o painel editorial da equipe. Separadamente, construí um servidor pessoal de inferência em Go para agentes de código locais; ele funciona para o uso a que se destina e segue identificado como canary, sem qualificação formal de produção. No Windows, construí o XGB_P, uma barra de jogo pensada para o controle no modo Xbox de tela cheia. Também desenvolvo sistemas de multiplayer e gameplay em projetos de equipe Unity no programa de incubação Brasília Game Hub.
+Desenvolvo e mantenho software de ponta a ponta, da modelagem de dados e interface aos testes, deploy e operação. Para um cliente real, cuido de uma plataforma Django + Wagtail que atende dois sites em produção e o painel editorial da equipe. Separadamente, construí o Local AI, uma pilha pessoal para modelos locais: um servidor de inferência em Go para agentes de código e um app desktop em Rust na frente dele. O servidor funciona para o uso a que se destina e segue identificado como canary, sem qualificação formal de produção. No Windows, construí o XGB_P, uma barra de jogo pensada para o controle no modo Xbox de tela cheia. Também desenvolvo sistemas de multiplayer e gameplay em projetos de equipe Unity no programa de incubação Brasília Game Hub.
 
 ## Projetos em destaque
 
 <p align="center">
   <a href="https://github.com/Sitr3n01/news_portal/blob/master/README.pt-BR.md"><img src="https://raw.githubusercontent.com/Sitr3n01/news_portal/master/docs/images/social-preview.jpg" width="32%" alt="news_portal: um único código Django + Wagtail por trás de dois sites em produção e da redação deles"></a>
-  <a href="https://github.com/Sitr3n01/local-ai-provider/blob/main/README.pt-BR.md"><img src="https://raw.githubusercontent.com/Sitr3n01/local-ai-provider/main/docs/images/social-preview.png" width="32%" alt="Local AI Provider: servidor de inferência compatível com a API da OpenAI e restrito a loopback, para agentes de código, ao lado do monitor em execução"></a>
+  <a href="https://github.com/Sitr3n01/Local_AI/blob/main/README.pt-BR.md"><img src="https://raw.githubusercontent.com/Sitr3n01/Local_AI/main/docs/images/social-preview.png" width="32%" alt="Local AI: um servidor de inferência restrito a loopback e um app desktop para modelos locais e agentes de código, ao lado do app pedindo permissão para rodar um comando e do cartão de RAM do monitor"></a>
   <a href="https://github.com/Sitr3n01/XGB_P/blob/main/README.pt-BR.md"><img src="https://raw.githubusercontent.com/Sitr3n01/XGB_P/main/docs/images/social-preview.png" width="32%" alt="XGB_P: barra de jogo pensada para o controle no modo Xbox de tela cheia do Windows 11, ao lado do painel Início com dois jogos abertos e o acesso rápido"></a>
 </p>
 
@@ -38,24 +38,25 @@ Um único código Django 5.2 + Wagtail 7.4 por trás de dois sites em produção
 
 </details>
 
-### [Local AI Provider](https://github.com/Sitr3n01/local-ai-provider/blob/main/README.pt-BR.md) &nbsp; ![status: canary v2](https://img.shields.io/badge/status-canary%20v2-orange)
+### [Local AI](https://github.com/Sitr3n01/Local_AI/blob/main/README.pt-BR.md) &nbsp; ![status: servidor canary, app 1.2.0](https://img.shields.io/badge/status-servidor%20canary%20%C2%B7%20app%201.2.0-orange)
 
-Servidor de inferência em Go, compatível com a API da OpenAI e restrito a loopback, que permite rodar agentes de código como Codex, Claude Code e OpenCode contra um modelo local, sem que código-fonte, prompts ou credenciais saiam da máquina.
+Uma pilha de IA local para Windows, num repositório só: um servidor de inferência em Go, restrito a loopback, que permite rodar agentes de código como Codex, Claude Code e OpenCode contra um modelo local, sem que código-fonte, prompts ou credenciais saiam da máquina, e um app desktop em Rust que reúne o chat, esses agentes e uma memória pessoal com consentimento numa janela só.
 
-**Em números:** overhead p95 de 18,2 ms no edge contra um gate de 50 ms, retenção de 120/120 até 240k tokens, 728 testes e subtestes Go, threat model e 22 ADRs.
+**Em números:** overhead p95 de 18,2 ms no edge contra um gate de 50 ms, retenção de 12/12 até 1M tokens numa placa de 16 GB, uma rodada ao vivo nos três motores de agente sem nenhuma falha de segurança, 915 testes Go e 592 testes em Rust, threat model e 29 ADRs.
 
 <details>
 <summary>O que tem dentro</summary>
 <br>
 
-É um plano de inferência e controle de admissão na frente do llama.cpp, mais o encanamento de Windows para rodá-lo como serviço supervisionado.
+O servidor é um plano de inferência e controle de admissão na frente do llama.cpp, mais o encanamento de Windows para rodá-lo como serviço supervisionado; o app é a frente dele em Tauri 2. Até dezembro de 2026 eram dois repositórios, o `local-ai-provider` e o `IA_SH_2`.
 
 - **Invariantes de segurança verificados por testes.** Todo listener é loopback literal, o header `Authorization` do cliente nunca chega ao modelo, não existe fallback para a nuvem e os logs só têm metadados. Rota, modelo ou encoding desconhecido falha fechado.
-- **Medido, com a evidência linkada.** Overhead p95 de 18,2 ms no edge contra um gate de 50 ms, retenção de 120/120 até 240k tokens, decode de 50,4 tok/s com 120k tokens no contexto e uma sessão real do Codex que corrigiu um teste Go em 114 s.
-- **Engenharia.** 11 executáveis Go (edge, supervisor com contenção por Job Object do Windows, app de bandeja, monitor no navegador e servidores MCP), 728 testes e subtestes Go, threat model e 22 ADRs. A CI roda Staticcheck, govulncheck, race detector, Gitleaks no histórico completo e CodeQL; as releases saem com SBOM e somas SHA-256.
-- **Status honesto.** Modelos passam por um gate de promoção, e a produção fica bloqueada até a última evidência chegar. Quando o protótipo v1 vazou uma credencial para os logs locais, documentei o caso num [relatório de incidente aberto](https://github.com/Sitr3n01/local-ai-provider/blob/main/incident-reports/2026-07-20-panel-zstd-credential-exposure.md) e transformei "logs só com metadados" em invariante testado.
+- **Uma janela, uma vaga na GPU.** O chat e os agentes de código (OpenCode, Claude Agent e Codex pelo Agent Client Protocol) dividem uma vaga de inferência, por ordem de chegada. O agente abre no modo de permissão que você escolheu e falha fechado se o motor não tiver esse modo, e só lê a sua memória pessoal por uma ponte MCP que pergunta a você a cada leitura.
+- **Medido, com a evidência linkada.** Overhead p95 de 18,2 ms no edge contra um gate de 50 ms; retenção de 12/12 fatos plantados até 1M tokens e decode de 35 tok/s em 128k no Qwen 4 35B-A3B numa placa de 16 GB; uma sessão real do Codex que corrigiu um teste Go em 114 s; e uma rodada ao vivo do app em que nada foi escrito sem permissão e nenhuma memória chegou ao modelo com a concessão negada.
+- **Engenharia.** 10 executáveis Go (edge, supervisor com contenção por Job Object do Windows, monitor no navegador, servidores MCP e ferramentas) e um workspace Rust (árbitro de modos, cliente do servidor, memória, motores e um LLM falso); 915 testes e subtestes Go, 592 testes em Rust, threat model e 29 ADRs. A CI roda Staticcheck, govulncheck, race detector, clippy, Gitleaks no histórico completo e CodeQL; as releases do servidor saem com SBOM e somas SHA-256, e as do app com somas SHA-256 e a proveniência da build.
+- **Status honesto.** Modelos passam por um gate de promoção, e a produção fica bloqueada até a última evidência chegar. Quando o protótipo v1 vazou uma credencial para os logs locais, documentei o caso num [relatório de incidente aberto](https://github.com/Sitr3n01/Local_AI/blob/main/server/incident-reports/2026-07-20-panel-zstd-credential-exposure.md) e transformei "logs só com metadados" em invariante testado.
 
-**Tecnologias:** Go · llama.cpp · Model Context Protocol · Windows API · PowerShell · AMD ROCm · GitHub Actions · CodeQL
+**Tecnologias:** Go · Rust · Tauri 2 · llama.cpp · SQLite · Model Context Protocol · Agent Client Protocol · Windows API · PowerShell · AMD ROCm · GitHub Actions · CodeQL
 
 </details>
 
@@ -140,9 +141,9 @@ A partir dessa investigação, planejo uma arquitetura adequada às necessidades
 | **Qualidade** | pytest, Ruff, ESLint, Staticcheck, govulncheck, CodeQL, Gitleaks, SBOM, quality gates |
 | **Segurança** | Threat modeling, CSP, OAuth, gestão de credenciais, hardening de ACL e firewall, menor privilégio |
 | **Sistemas** | Windows API (Job Objects, Credential Manager, ACLs, named pipes), PowerShell, supervisão de processos |
-| **IA** | Inferência local (llama.cpp), APIs compatíveis com a OpenAI, Model Context Protocol, APIs de LLM, agentes de código |
+| **IA** | Inferência local (llama.cpp), APIs compatíveis com a OpenAI, Model Context Protocol, Agent Client Protocol, APIs de LLM, agentes de código |
 | **Jogos** | Unity 6, C#, Netcode for GameObjects, Epic Online Services, Unity Relay, FMOD, NUnit, addons do Blender em Python |
-| **Desktop** | WPF (.NET Framework), Electron, PyInstaller, electron-builder |
+| **Desktop** | Tauri 2 (Rust), WPF (.NET Framework), Electron, PyInstaller, electron-builder |
 
 </details>
 
@@ -150,7 +151,7 @@ A partir dessa investigação, planejo uma arquitetura adequada às necessidades
 
 <!-- Atualize esta seção sempre que mudar. Um "Agora" desatualizado pesa mais contra do que nenhum. -->
 
-- Qualificar o Local AI Provider para produção, a começar pela revalidação física do perfil de contexto longo.
+- Local AI: a rodada ao vivo do app no runtime novo do llama.cpp, que liga as ferramentas de agente para o Qwen 4 e o gpt-oss, e a qualificação do servidor para produção.
 - news_portal: rodar a suíte de testes contra PostgreSQL no CI e migrar para o Wagtail 8.
 - ExoBeast: validar sessões online pela internet pública, atrás de NAT.
 - XGB_P: validação física da 3.0.0 no modo Xbox, antes da primeira release da 3.0.0.
