@@ -8,13 +8,13 @@ Brasília, Brazil · [Portfolio](https://sitr3n01.github.io/) · [zegilfarias@ou
 
 </div>
 
-I build and maintain software end to end, from the data model and interface to testing, deployment and operations. For a real client, I run a Django + Wagtail platform that powers two live websites and their editorial dashboard. Separately, I built a personal inference server in Go for local coding agents; it is functional for my use case and currently marked canary rather than formally production-qualified. On Windows, I built XGB_P, a controller-first game bar for the Xbox full screen experience. I also work on multiplayer and gameplay systems for Unity team projects in the Brasília Game Hub incubation program.
+I build and maintain software end to end, from the data model and interface to testing, deployment and operations. For a real client, I run a Django + Wagtail platform that powers two live websites and their editorial dashboard. Separately, I built Local AI, a personal stack for local models: an inference server in Go for coding agents and a Rust desktop app in front of it. The server is functional for my use case and currently marked canary rather than formally production-qualified. On Windows, I built XGB_P, a controller-first game bar for the Xbox full screen experience. I also work on multiplayer and gameplay systems for Unity team projects in the Brasília Game Hub incubation program.
 
 ## Featured projects
 
 <p align="center">
   <a href="https://github.com/Sitr3n01/news_portal"><img src="https://raw.githubusercontent.com/Sitr3n01/news_portal/master/docs/images/social-preview.jpg" width="32%" alt="news_portal: one Django + Wagtail codebase behind two production sites and their newsroom"></a>
-  <a href="https://github.com/Sitr3n01/local-ai-provider"><img src="https://raw.githubusercontent.com/Sitr3n01/local-ai-provider/main/docs/images/social-preview.png" width="32%" alt="Local AI Provider: a loopback-only, OpenAI-compatible inference server for coding agents, next to its live monitor"></a>
+  <a href="https://github.com/Sitr3n01/Local_AI"><img src="https://raw.githubusercontent.com/Sitr3n01/Local_AI/main/docs/images/social-preview.png" width="32%" alt="Local AI: a loopback-only inference server and a desktop app for local models and coding agents, next to the app asking permission to run a command and the monitor's RAM card"></a>
   <a href="https://github.com/Sitr3n01/XGB_P"><img src="https://raw.githubusercontent.com/Sitr3n01/XGB_P/main/docs/images/social-preview.png" width="32%" alt="XGB_P: a controller-first game bar for the Windows 11 Xbox full screen experience, next to its Home panel with two open games and quick access"></a>
 </p>
 
@@ -38,24 +38,25 @@ One Django 5.2 + Wagtail 7.4 codebase behind two production websites for a real 
 
 </details>
 
-### [Local AI Provider](https://github.com/Sitr3n01/local-ai-provider) &nbsp; ![status: v2 canary](https://img.shields.io/badge/status-v2%20canary-orange)
+### [Local AI](https://github.com/Sitr3n01/Local_AI) &nbsp; ![status: server canary, app 1.2.0](https://img.shields.io/badge/status-server%20canary%20%C2%B7%20app%201.2.0-orange)
 
-A loopback-only, OpenAI-compatible inference server in Go that lets coding agents such as Codex, Claude Code and OpenCode run against a local model, so source code, prompts and credentials never leave the machine.
+A local AI stack for Windows, in one repository: a loopback-only inference server in Go that lets coding agents such as Codex, Claude Code and OpenCode run against a local model, so source code, prompts and credentials never leave the machine, and a Rust desktop app that puts chat, those agents and a consent-gated personal memory behind one window.
 
-**In numbers:** 18.2 ms p95 edge overhead against a 50 ms gate, 120/120 long-context recall up to 240k tokens, 728 Go tests and subtests, a threat model and 22 ADRs.
+**In numbers:** 18.2 ms p95 edge overhead against a 50 ms gate, 12/12 long-context retention up to 1M tokens on a 16 GB card, a live round across three agent engines with no security failures, 915 Go tests and 592 Rust tests, a threat model and 29 ADRs.
 
 <details>
 <summary>What's inside</summary>
 <br>
 
-It is an inference and admission-control plane in front of llama.cpp, plus the Windows plumbing to run it as a supervised service.
+The server is an inference and admission-control plane in front of llama.cpp, plus the Windows plumbing to run it as a supervised service; the app is its Tauri 2 front end. Until December 2026 they were two repositories, `local-ai-provider` and `IA_SH_2`.
 
 - **Security invariants enforced by tests.** Every listener is literal loopback, the client's `Authorization` header never reaches the model, there is no cloud fallback, and logs carry metadata only. An unknown route, model or encoding fails closed.
-- **Measured, with linked evidence.** 18.2 ms p95 edge overhead against a 50 ms gate, 120/120 long-context recall up to 240k tokens, 50.4 tok/s decode with 120k tokens in context, and a real Codex session that fixed a failing Go test in 114 s.
-- **Engineering.** 11 Go executables (edge, a supervisor with Windows Job Object containment, a tray app, a browser monitor and MCP servers), 728 Go tests and subtests, a threat model and 22 ADRs. CI runs Staticcheck, govulncheck, the race detector, Gitleaks over the full history and CodeQL; releases ship with an SBOM and SHA-256 sums.
-- **Honest status.** Models move through a promotion gate, and production stays blocked until the last evidence is in. When the v1 prototype leaked a credential into local logs, I documented it in an [open incident report](https://github.com/Sitr3n01/local-ai-provider/blob/main/incident-reports/2026-07-20-panel-zstd-credential-exposure.md) and made metadata-only logging a tested invariant.
+- **One window, one GPU slot.** Chat and coding agents (OpenCode, Claude Agent and Codex over the Agent Client Protocol) share one first-come, first-served inference slot. An agent opens in the permission mode you chose and fails closed if its engine lacks it, and it reads your personal memory only through an MCP bridge that asks you on every read.
+- **Measured, with linked evidence.** 18.2 ms p95 edge overhead against a 50 ms gate; 12/12 planted-fact retention up to 1M tokens and 35 tok/s decode at 128k for Qwen 4 35B-A3B on a 16 GB card; a real Codex session that fixed a failing Go test in 114 s; and a live round of the app in which nothing was written without permission and no memory reached the model when the grant was denied.
+- **Engineering.** 10 Go executables (edge, a supervisor with Windows Job Object containment, a browser monitor, MCP servers and tooling) and a Rust workspace (mode arbiter, server client, memory, engines and a mock LLM); 915 Go tests and subtests, 592 Rust tests, a threat model and 29 ADRs. CI runs Staticcheck, govulncheck, the race detector, clippy, Gitleaks over the full history and CodeQL; server releases ship with an SBOM and SHA-256 sums, and app releases with SHA-256 sums and a build provenance attestation.
+- **Honest status.** Models move through a promotion gate, and production stays blocked until the last evidence is in. When the v1 prototype leaked a credential into local logs, I documented it in an [open incident report](https://github.com/Sitr3n01/Local_AI/blob/main/server/incident-reports/2026-07-20-panel-zstd-credential-exposure.md) and made metadata-only logging a tested invariant.
 
-**Technologies:** Go · llama.cpp · Model Context Protocol · Windows API · PowerShell · AMD ROCm · GitHub Actions · CodeQL
+**Technologies:** Go · Rust · Tauri 2 · llama.cpp · SQLite · Model Context Protocol · Agent Client Protocol · Windows API · PowerShell · AMD ROCm · GitHub Actions · CodeQL
 
 </details>
 
@@ -131,18 +132,18 @@ Building on that investigation, I plan an architecture that fits the project's n
 <summary>Full stack by area</summary>
 <br>
 
-| Area          | Technologies                                                                                                              |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Back end**  | Python, Django, Wagtail, FastAPI, SQLAlchemy, Pydantic, Go, REST APIs                                                     |
-| **Front end** | HTMX, Alpine.js, Tailwind CSS, three.js (WebGL), GSAP, React, Vite, TypeScript, JavaScript                                |
-| **Data**      | PostgreSQL, SQLite                                                                                                        |
-| **DevOps**    | Docker Compose, Nginx, Gunicorn, Cloudflare, Sentry, Let's Encrypt, Linux VPS, GitHub Actions, Git                        |
-| **Quality**   | pytest, Ruff, ESLint, Staticcheck, govulncheck, CodeQL, Gitleaks, SBOM, quality gates                                     |
-| **Security**  | Threat modeling, CSP, OAuth, credential management, ACL and firewall hardening, least privilege                           |
-| **Systems**   | Windows API (Job Objects, Credential Manager, ACLs, named pipes), PowerShell, process supervision                         |
-| **AI**        | Local inference (llama.cpp), OpenAI-compatible APIs, Model Context Protocol, LLM APIs, AI coding agents                   |
-| **Games**     | Unity 6, C#, Netcode for GameObjects, Epic Online Services, Unity Relay, FMOD, NUnit, Blender add-on development (Python) |
-| **Desktop**   | WPF (.NET Framework), Electron, PyInstaller, electron-builder                                                             |
+| Area          | Technologies                                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Back end**  | Python, Django, Wagtail, FastAPI, SQLAlchemy, Pydantic, Go, REST APIs                                                          |
+| **Front end** | HTMX, Alpine.js, Tailwind CSS, three.js (WebGL), GSAP, React, Vite, TypeScript, JavaScript                                     |
+| **Data**      | PostgreSQL, SQLite                                                                                                             |
+| **DevOps**    | Docker Compose, Nginx, Gunicorn, Cloudflare, Sentry, Let's Encrypt, Linux VPS, GitHub Actions, Git                             |
+| **Quality**   | pytest, Ruff, ESLint, Staticcheck, govulncheck, CodeQL, Gitleaks, SBOM, quality gates                                          |
+| **Security**  | Threat modeling, CSP, OAuth, credential management, ACL and firewall hardening, least privilege                                |
+| **Systems**   | Windows API (Job Objects, Credential Manager, ACLs, named pipes), PowerShell, process supervision                              |
+| **AI**        | Local inference (llama.cpp), OpenAI-compatible APIs, Model Context Protocol, Agent Client Protocol, LLM APIs, AI coding agents |
+| **Games**     | Unity 6, C#, Netcode for GameObjects, Epic Online Services, Unity Relay, FMOD, NUnit, Blender add-on development (Python)      |
+| **Desktop**   | Tauri 2 (Rust), WPF (.NET Framework), Electron, PyInstaller, electron-builder                                                  |
 
 </details>
 
@@ -150,7 +151,7 @@ Building on that investigation, I plan an architecture that fits the project's n
 
 <!-- Update this section whenever it changes. A stale "Now" reads worse than none. -->
 
-- Qualifying Local AI Provider for production, starting with the physical revalidation of its long-context profile.
+- Local AI: the live app round on the new llama.cpp runtime, which turns on agent tools for Qwen 4 and gpt-oss, and qualifying the server for production.
 - news_portal: running the test suite against PostgreSQL in CI and migrating to Wagtail 8.
 - ExoBeast: validating online sessions over the public internet, behind NAT.
 - XGB_P: physical validation of 3.0.0 in the Xbox mode, ahead of its first 3.0.0 release.
