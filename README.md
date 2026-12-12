@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="assets/banner.svg" width="100%" alt="José Gilberto, full-stack developer. I build complete systems and run them in production.">
+<img src="assets/banner.svg" width="100%" alt="José Gilberto, software and game developer. Systems, tools and AI infrastructure.">
 
 **English** · [Português](https://github.com/Sitr3n01/Sitr3n01/blob/main/README.pt-BR.md)
 
-Brasília, Brazil · [Portfolio](https://sitr3n01.github.io/) · [zegilfarias@outlook.com](mailto:zegilfarias@outlook.com) · Discord `sakikmr`
+Brasília, Brazil · [Portfolio](https://sitr3n01.github.io/) · [zegilfarias@outlook.com](mailto:zegilfarias@outlook.com) · [LinkedIn](https://www.linkedin.com/in/sitr3n/) · Discord `sakikmr`
 
 </div>
 
-I build and maintain software end to end, from the data model and interface to testing, deployment and operations. For a real client, I run a Django + Wagtail platform that powers two live websites and their editorial dashboard. Separately, I built Local AI, a personal stack for local models: an inference server in Go for coding agents and a Rust desktop app in front of it. The server is functional for my use case and currently marked canary rather than formally production-qualified. On Windows, I built XGB_P, a controller-first game bar for the Xbox full screen experience. I also work on multiplayer and gameplay systems for Unity team projects in the Brasília Game Hub incubation program.
+I'm a software and game developer based in Brasília, with a degree in Digital Games. I build complete software systems, developer tools, local AI infrastructure and gameplay systems, from architecture and implementation to testing, deployment and operations. My projects include a Django + Wagtail platform serving two live websites for a client, Local AI (a Go inference server and Rust desktop app), XGB_P (a Windows game bar), and multiplayer and gameplay systems in Unity team projects at Brasília Game Hub. I'm particularly interested in the intersection of software engineering, game development and technical tooling.
 
 ## Featured projects
 
@@ -42,7 +42,7 @@ One Django 5.2 + Wagtail 7.4 codebase behind two production websites for a real 
 
 A local AI stack for Windows, in one repository: a loopback-only inference server in Go that lets coding agents such as Codex, Claude Code and OpenCode run against a local model, so source code, prompts and credentials never leave the machine, and a Rust desktop app that puts chat, those agents and a consent-gated personal memory behind one window.
 
-**In numbers:** 18.2 ms p95 edge overhead against a 50 ms gate, 12/12 long-context retention up to 1M tokens on a 16 GB card, a live round across three agent engines with no security failures, 915 Go tests and 592 Rust tests, a threat model and 29 ADRs.
+**In numbers:** 18.2 ms p95 edge overhead against a 50 ms gate, 12/12 long-context retention up to 1M tokens on a 16 GB card, a live round across three agent engines with no observed security failures, and 915 Go tests and subtests plus 592 Rust tests.
 
 <details>
 <summary>What's inside</summary>
@@ -50,21 +50,21 @@ A local AI stack for Windows, in one repository: a loopback-only inference serve
 
 The server is an inference and admission-control plane in front of llama.cpp, plus the Windows plumbing to run it as a supervised service; the app is its Tauri 2 front end. Until December 2026 they were two repositories, `local-ai-provider` and `IA_SH_2`.
 
-- **Security invariants enforced by tests.** Every listener is literal loopback, the client's `Authorization` header never reaches the model, there is no cloud fallback, and logs carry metadata only. An unknown route, model or encoding fails closed.
+- **Security invariants enforced by tests.** Every server listener is literal loopback, the client's `Authorization` header never reaches the model, there is no cloud fallback, and server logs carry metadata only. Web search in the chat is optional and off by default. An unknown route, model or encoding fails closed.
 - **One window, one GPU slot.** Chat and coding agents (OpenCode, Claude Agent and Codex over the Agent Client Protocol) share one first-come, first-served inference slot. An agent opens in the permission mode you chose and fails closed if its engine lacks it, and it reads your personal memory only through an MCP bridge that asks you on every read.
 - **Measured, with linked evidence.** 18.2 ms p95 edge overhead against a 50 ms gate; 12/12 planted-fact retention up to 1M tokens and 35 tok/s decode at 128k for Qwen 4 35B-A3B on a 16 GB card; a real Codex session that fixed a failing Go test in 114 s; and a live round of the app in which nothing was written without permission and no memory reached the model when the grant was denied.
-- **Engineering.** 10 Go executables (edge, a supervisor with Windows Job Object containment, a browser monitor, MCP servers and tooling) and a Rust workspace (mode arbiter, server client, memory, engines and a mock LLM); 915 Go tests and subtests, 592 Rust tests, a threat model and 29 ADRs. CI runs Staticcheck, govulncheck, the race detector, clippy, Gitleaks over the full history and CodeQL; server releases ship with an SBOM and SHA-256 sums, and app releases with SHA-256 sums and a build provenance attestation.
+- **Engineering.** 10 Go executables (edge, a supervisor with Windows Job Object containment, a browser monitor, MCP servers and tooling) and a Rust workspace (mode arbiter, server client, memory, engines and a mock LLM); 915 Go tests and subtests, 592 Rust tests, a threat model and documented architectural decisions. CI runs Staticcheck, govulncheck, the race detector, clippy, Gitleaks over the full history and CodeQL; server releases ship with an SBOM and SHA-256 sums, and app releases with SHA-256 sums and a build provenance attestation.
 - **Honest status.** Models move through a promotion gate, and production stays blocked until the last evidence is in. When the v1 prototype leaked a credential into local logs, I documented it in an [open incident report](https://github.com/Sitr3n01/Local_AI/blob/main/server/incident-reports/2026-07-20-panel-zstd-credential-exposure.md) and made metadata-only logging a tested invariant.
 
 **Technologies:** Go · Rust · Tauri 2 · llama.cpp · SQLite · Model Context Protocol · Agent Client Protocol · Windows API · PowerShell · AMD ROCm · GitHub Actions · CodeQL
 
 </details>
 
-### [XGB_P](https://github.com/Sitr3n01/XGB_P) &nbsp; ![status: v3.0.0 candidate](https://img.shields.io/badge/status-v3.0.0%20candidate-orange)
+### [XGB_P](https://github.com/Sitr3n01/XGB_P) &nbsp; ![status: v3.1.0 candidate](https://img.shields.io/badge/status-v3.1.0%20candidate-orange)
 
 A controller-first game bar for the Windows 11 Xbox full screen experience, built around Steam Big Picture and a DualSense. One press of PS opens it over the game, the controller drives it, and input goes back to Steam when it closes, without touching a single Microsoft binary.
 
-**In numbers:** Steam commands land in 30–138 ms through a local channel instead of about 1.1 s through the shell, 95.9% fewer layout passes per panel transition, a 1.0 MB executable with no test code inside, 22 verification modes per candidate and 114 ADRs.
+**In numbers:** Steam commands land in 30–138 ms through a local channel instead of about 1.1 s through the shell, 95.9% fewer layout passes per panel transition, a 1.0 MB executable with no test code inside, and 22 verification modes per candidate.
 
 <details>
 <summary>What's inside</summary>
@@ -76,7 +76,7 @@ A single resident WPF process on the .NET Framework that ships with Windows: not
 - **Processes acted on by identity.** Pause, resume and close re-check the PID and creation time, a journal written before each pause resumes games after a crash, and switching games waits for Steam to end the session so its overlay never sticks.
 - **One bar for the whole PC.** Open games, quick access and media on Home; program search typed on a controller keyboard; per-app audio, AMD ReLive capture and ADLX graphics settings; HWiNFO and RTSS sensors, where missing data shows as unavailable rather than a made-up number. Logitech G HUB battery, Samsung TV control and PS wake are optional and stay off or read-only until set up.
 - **Invariants in the gate.** The DualSense is read-only, injection APIs such as `WriteProcessMemory` are rejected in the source, and nothing is installed: no package, certificate, service or scheduled task.
-- **Engineering.** About 26.9k lines of C# 5 plus 10k lines of verification suites that compile only into a separate test build. Every verification run writes a receipt bound to the executable's SHA-256, and the gate refuses stale or tampered ones. CI runs the static checks, both builds and the fixture suites; Gitleaks covers the full history, CodeQL and Dependabot are on, and the release workflow attaches build provenance.
+- **Engineering.** C# 5 with verification suites that compile only into a separate test build. Every verification run writes a receipt bound to the executable's SHA-256, and the gate refuses stale or tampered ones. CI runs the static checks, both builds and the fixture suites; Gitleaks covers the full history, CodeQL and Dependabot are on, and the release workflow attaches build provenance.
 - **Honest status.** Implemented, passing the local gate and CI, and in daily use on my machine. Physical validation in the Xbox mode (Steam, DSX, real games, the TV) is still pending, so no release has been published yet.
 
 **Technologies:** C# · WPF · .NET Framework 4.8 · Windows API · Steam · DualSense (HID) · AMD ADLX · HWiNFO · RTSS · GitHub Actions · CodeQL
@@ -89,7 +89,7 @@ Unity 6 team projects developed in the Brasília Game Hub incubation program (Ju
 
 ### [ExoBeast](https://github.com/Matt040205/ExoBeast) &nbsp; ![status: in development](https://img.shields.io/badge/status-in%20development-orange)
 
-Co-op tower defense for 1–4 players online, incubated at Brasília Game Hub. I own the multiplayer end to end (about 9.1k lines of C#): Epic Online Services login and lobbies, Unity Relay and the Netcode for GameObjects session flow.
+Co-op tower defense for 1–4 players online, incubated at Brasília Game Hub. I'm responsible for multiplayer and networking end to end: Epic Online Services login and lobbies, Unity Relay and the Netcode for GameObjects session flow.
 
 <details>
 <summary>More</summary>
@@ -101,7 +101,7 @@ The host is the authority for gameplay state. I also did the network optimizatio
 
 ### [Loopia](https://github.com/Matt040205/Loopia) &nbsp; ![status: prototype](https://img.shields.io/badge/status-prototype-orange)
 
-A loop-based strategy prototype: the hero runs a procedurally generated hex ring on his own while the player shapes the world with island cards. I wrote all the gameplay code of the current version (about 5.6k lines of C#); credits are in its [README](https://github.com/Matt040205/Loopia#team).
+A loop-based strategy prototype: the hero runs a procedurally generated hex ring on his own while the player shapes the world with island cards. I designed the gameplay architecture and led its implementation with an AI-assisted workflow, reviewing changes and validating them in Unity; credits and development approach are in its [README](https://github.com/Matt040205/Loopia#team).
 
 <details>
 <summary>More</summary>
@@ -126,7 +126,7 @@ Building on that investigation, I plan an architecture that fits the project's n
 
 ## Stack
 
-**Core:** Python, Django, Wagtail, FastAPI, Go, PostgreSQL, HTMX, React, Docker Compose, GitHub Actions, Unity 6 and C#.
+**Core:** Python, Django, Wagtail, FastAPI, Go, Rust, PostgreSQL, HTMX, React, Docker Compose, GitHub Actions, Unity 6 and C#.
 
 <details>
 <summary>Full stack by area</summary>
@@ -151,11 +151,11 @@ Building on that investigation, I plan an architecture that fits the project's n
 
 <!-- Update this section whenever it changes. A stale "Now" reads worse than none. -->
 
-- Local AI: the live app round on the new llama.cpp runtime, which turns on agent tools for Qwen 4 and gpt-oss, and qualifying the server for production.
-- news_portal: running the test suite against PostgreSQL in CI and migrating to Wagtail 8.
-- ExoBeast: validating online sessions over the public internet, behind NAT.
-- XGB_P: physical validation of 3.0.0 in the Xbox mode, ahead of its first 3.0.0 release.
+- Local AI: live end-to-end validation on the new llama.cpp runtime and server qualification.
+- news_portal: PostgreSQL integration tests and the Wagtail 8 migration.
+- ExoBeast: multiplayer validation across real networks.
+- XGB_P: physical validation of the 3.1.0 candidate in Xbox mode.
 
 ## Education
 
-**Undergraduate Technology Degree (Tecnólogo) in Digital Games**, IESB, Brasília (expected December 2026)
+**Undergraduate Technology Degree (Tecnólogo) in Digital Games**, IESB, Brasília (completed in 2026)

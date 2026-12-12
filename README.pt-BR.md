@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="assets/banner.pt-BR.svg" width="100%" alt="José Gilberto, desenvolvedor full-stack. Construo sistemas completos e cuido deles em produção.">
+<img src="assets/banner.pt-BR.svg" width="100%" alt="José Gilberto, desenvolvedor de software e jogos. Sistemas, ferramentas e infraestrutura de IA.">
 
 [English](https://github.com/Sitr3n01) · **Português**
 
-Brasília, DF · [Portfólio](https://sitr3n01.github.io/) · [zegilfarias@outlook.com](mailto:zegilfarias@outlook.com) · Discord `sakikmr`
+Brasília, DF · [Portfólio](https://sitr3n01.github.io/) · [zegilfarias@outlook.com](mailto:zegilfarias@outlook.com) · [LinkedIn](https://www.linkedin.com/in/sitr3n/) · Discord `sakikmr`
 
 </div>
 
-Desenvolvo e mantenho software de ponta a ponta, da modelagem de dados e interface aos testes, deploy e operação. Para um cliente real, cuido de uma plataforma Django + Wagtail que atende dois sites em produção e o painel editorial da equipe. Separadamente, construí o Local AI, uma pilha pessoal para modelos locais: um servidor de inferência em Go para agentes de código e um app desktop em Rust na frente dele. O servidor funciona para o uso a que se destina e segue identificado como canary, sem qualificação formal de produção. No Windows, construí o XGB_P, uma barra de jogo pensada para o controle no modo Xbox de tela cheia. Também desenvolvo sistemas de multiplayer e gameplay em projetos de equipe Unity no programa de incubação Brasília Game Hub.
+Sou desenvolvedor de software e jogos em Brasília, formado em Jogos Digitais. Desenvolvo sistemas completos, ferramentas para desenvolvedores, infraestrutura de IA local e sistemas de gameplay, da arquitetura e implementação aos testes, deploy e operação. Meus projetos incluem uma plataforma Django + Wagtail que atende dois sites em produção para um cliente, o Local AI (servidor de inferência em Go e app desktop em Rust), o XGB_P (barra de jogo para Windows) e sistemas de multiplayer e gameplay em projetos de equipe Unity no Brasília Game Hub. Tenho especial interesse na interseção entre engenharia de software, desenvolvimento de jogos e ferramentas técnicas.
 
 ## Projetos em destaque
 
@@ -42,7 +42,7 @@ Um único código Django 5.2 + Wagtail 7.4 por trás de dois sites em produção
 
 Uma pilha de IA local para Windows, num repositório só: um servidor de inferência em Go, restrito a loopback, que permite rodar agentes de código como Codex, Claude Code e OpenCode contra um modelo local, sem que código-fonte, prompts ou credenciais saiam da máquina, e um app desktop em Rust que reúne o chat, esses agentes e uma memória pessoal com consentimento numa janela só.
 
-**Em números:** overhead p95 de 18,2 ms no edge contra um gate de 50 ms, retenção de 12/12 até 1M tokens numa placa de 16 GB, uma rodada ao vivo nos três motores de agente sem nenhuma falha de segurança, 915 testes Go e 592 testes em Rust, threat model e 29 ADRs.
+**Em números:** overhead p95 de 18,2 ms no edge contra um gate de 50 ms, retenção de 12/12 até 1M tokens numa placa de 16 GB, uma rodada ao vivo nos três motores de agente sem falhas de segurança observadas, e 915 testes e subtestes Go mais 592 testes em Rust.
 
 <details>
 <summary>O que tem dentro</summary>
@@ -50,21 +50,21 @@ Uma pilha de IA local para Windows, num repositório só: um servidor de inferê
 
 O servidor é um plano de inferência e controle de admissão na frente do llama.cpp, mais o encanamento de Windows para rodá-lo como serviço supervisionado; o app é a frente dele em Tauri 2. Até dezembro de 2026 eram dois repositórios, o `local-ai-provider` e o `IA_SH_2`.
 
-- **Invariantes de segurança verificados por testes.** Todo listener é loopback literal, o header `Authorization` do cliente nunca chega ao modelo, não existe fallback para a nuvem e os logs só têm metadados. Rota, modelo ou encoding desconhecido falha fechado.
+- **Invariantes de segurança verificados por testes.** Todo listener do servidor é restrito a loopback, o header `Authorization` do cliente nunca chega ao modelo, não existe fallback para a nuvem e os logs do servidor só têm metadados. A pesquisa na web do chat é opcional e vem desligada. Rota, modelo ou encoding desconhecido falha fechado.
 - **Uma janela, uma vaga na GPU.** O chat e os agentes de código (OpenCode, Claude Agent e Codex pelo Agent Client Protocol) dividem uma vaga de inferência, por ordem de chegada. O agente abre no modo de permissão que você escolheu e falha fechado se o motor não tiver esse modo, e só lê a sua memória pessoal por uma ponte MCP que pergunta a você a cada leitura.
 - **Medido, com a evidência linkada.** Overhead p95 de 18,2 ms no edge contra um gate de 50 ms; retenção de 12/12 fatos plantados até 1M tokens e decode de 35 tok/s em 128k no Qwen 4 35B-A3B numa placa de 16 GB; uma sessão real do Codex que corrigiu um teste Go em 114 s; e uma rodada ao vivo do app em que nada foi escrito sem permissão e nenhuma memória chegou ao modelo com a concessão negada.
-- **Engenharia.** 10 executáveis Go (edge, supervisor com contenção por Job Object do Windows, monitor no navegador, servidores MCP e ferramentas) e um workspace Rust (árbitro de modos, cliente do servidor, memória, motores e um LLM falso); 915 testes e subtestes Go, 592 testes em Rust, threat model e 29 ADRs. A CI roda Staticcheck, govulncheck, race detector, clippy, Gitleaks no histórico completo e CodeQL; as releases do servidor saem com SBOM e somas SHA-256, e as do app com somas SHA-256 e a proveniência da build.
+- **Engenharia.** 10 executáveis Go (edge, supervisor com contenção por Job Object do Windows, monitor no navegador, servidores MCP e ferramentas) e um workspace Rust (árbitro de modos, cliente do servidor, memória, motores e um LLM falso); 915 testes e subtestes Go, 592 testes em Rust, threat model e decisões arquiteturais documentadas. A CI roda Staticcheck, govulncheck, race detector, clippy, Gitleaks no histórico completo e CodeQL; as releases do servidor saem com SBOM e somas SHA-256, e as do app com somas SHA-256 e a proveniência da build.
 - **Status honesto.** Modelos passam por um gate de promoção, e a produção fica bloqueada até a última evidência chegar. Quando o protótipo v1 vazou uma credencial para os logs locais, documentei o caso num [relatório de incidente aberto](https://github.com/Sitr3n01/Local_AI/blob/main/server/incident-reports/2026-07-20-panel-zstd-credential-exposure.md) e transformei "logs só com metadados" em invariante testado.
 
 **Tecnologias:** Go · Rust · Tauri 2 · llama.cpp · SQLite · Model Context Protocol · Agent Client Protocol · Windows API · PowerShell · AMD ROCm · GitHub Actions · CodeQL
 
 </details>
 
-### [XGB_P](https://github.com/Sitr3n01/XGB_P/blob/main/README.pt-BR.md) &nbsp; ![status: candidata v3.0.0](https://img.shields.io/badge/status-candidata%20v3.0.0-orange)
+### [XGB_P](https://github.com/Sitr3n01/XGB_P/blob/main/README.pt-BR.md) &nbsp; ![status: candidata v3.1.0](https://img.shields.io/badge/status-candidata%20v3.1.0-orange)
 
 Barra de jogo pensada para o controle no modo Xbox de tela cheia do Windows 11, construída em torno do Steam Big Picture e de um DualSense. Um toque no PS abre a barra sobre o jogo, o controle navega por ela e a entrada volta para a Steam quando ela fecha, sem mexer em nenhum binário da Microsoft.
 
-**Em números:** comandos chegam à Steam em 30–138 ms por um canal local, contra cerca de 1,1 s pelo shell, 95,9% menos passagens de layout a cada troca de painel, executável de 1,0 MB sem nenhum código de teste, 22 modos de verificação por candidata e 114 ADRs.
+**Em números:** comandos chegam à Steam em 30–138 ms por um canal local, contra cerca de 1,1 s pelo shell, 95,9% menos passagens de layout a cada troca de painel, executável de 1,0 MB sem nenhum código de teste e 22 modos de verificação por candidata.
 
 <details>
 <summary>O que tem dentro</summary>
@@ -76,7 +76,7 @@ Um único processo WPF residente no .NET Framework que já vem com o Windows: na
 - **Processos pela identidade.** Pausar, retomar e fechar conferem PID e horário de criação, um diário gravado antes de cada pausa retoma os jogos depois de uma queda, e a troca de jogo espera a Steam encerrar a sessão para a sobreposição dela não ficar presa na tela.
 - **Uma barra para o PC inteiro.** Jogos abertos, acesso rápido e mídia no Início; pesquisa de programas digitada num teclado pelo controle; áudio por app, captura do AMD ReLive e ajustes gráficos pelo ADLX; sensores do HWiNFO e do RTSS, em que dado ausente aparece como indisponível, nunca como número inventado. Bateria pelo Logitech G HUB, controle de TV Samsung e despertar pelo PS são opcionais e ficam desligados ou só de leitura até serem configurados.
 - **Invariantes no gate.** O DualSense é só lido, APIs de injeção como `WriteProcessMemory` são recusadas no código, e nada é instalado: nenhum pacote, certificado, serviço ou tarefa agendada.
-- **Engenharia.** Cerca de 26,9 mil linhas de C# 5, mais 10 mil linhas de suítes de verificação que só entram numa build de testes separada. Cada rodada de verificação gera um recibo amarrado ao SHA-256 do executável, e o gate recusa recibos desatualizados ou adulterados. A CI roda as checagens estáticas, as duas builds e as suítes com fixtures; Gitleaks cobre o histórico completo, CodeQL e Dependabot estão ativos e o workflow de release anexa a proveniência da build.
+- **Engenharia.** C# 5 com suítes de verificação que só entram numa build de testes separada. Cada rodada de verificação gera um recibo amarrado ao SHA-256 do executável, e o gate recusa recibos desatualizados ou adulterados. A CI roda as checagens estáticas, as duas builds e as suítes com fixtures; Gitleaks cobre o histórico completo, CodeQL e Dependabot estão ativos e o workflow de release anexa a proveniência da build.
 - **Status honesto.** Implementado, aprovado no gate local e na CI, e em uso diário no meu computador. A validação física no modo Xbox (Steam, DSX, jogos reais, a TV) ainda está pendente, por isso nenhuma release foi publicada.
 
 **Tecnologias:** C# · WPF · .NET Framework 4.8 · Windows API · Steam · DualSense (HID) · AMD ADLX · HWiNFO · RTSS · GitHub Actions · CodeQL
@@ -89,7 +89,7 @@ Projetos em equipe desenvolvidos em Unity 6 no programa de incubação Brasília
 
 ### [ExoBeast](https://github.com/Matt040205/ExoBeast/blob/main/README.pt-BR.md) &nbsp; ![status: em desenvolvimento](https://img.shields.io/badge/status-em%20desenvolvimento-orange)
 
-Tower defense cooperativo para 1 a 4 jogadores online, incubado no Brasília Game Hub. Sou responsável pelo multiplayer de ponta a ponta (cerca de 9,1 mil linhas de C#): login e lobbies no Epic Online Services, Unity Relay e o fluxo de sessão no Netcode for GameObjects.
+Tower defense cooperativo para 1 a 4 jogadores online, incubado no Brasília Game Hub. Sou responsável pelo multiplayer e networking de ponta a ponta: login e lobbies no Epic Online Services, Unity Relay e o fluxo de sessão no Netcode for GameObjects.
 
 <details>
 <summary>Mais</summary>
@@ -101,7 +101,7 @@ O host é a autoridade do estado de jogo. Também fiz as otimizações de rede, 
 
 ### [Loopia](https://github.com/Matt040205/Loopia/blob/main/README.pt-BR.md) &nbsp; ![status: protótipo](https://img.shields.io/badge/status-prot%C3%B3tipo-orange)
 
-Protótipo de estratégia em loop: o herói percorre sozinho um anel hexagonal gerado proceduralmente, enquanto o jogador molda o mundo com cartas de ilha. Escrevi toda a programação de gameplay da versão atual (cerca de 5,6 mil linhas de C#); os créditos estão no [README](https://github.com/Matt040205/Loopia/blob/main/README.pt-BR.md#equipe) do projeto.
+Protótipo de estratégia em loop: o herói percorre sozinho um anel hexagonal gerado proceduralmente, enquanto o jogador molda o mundo com cartas de ilha. Planejei a arquitetura de gameplay e conduzi sua implementação com um fluxo de desenvolvimento assistido por IA, revisando as mudanças e validando-as na Unity; os créditos e o processo de desenvolvimento estão no [README](https://github.com/Matt040205/Loopia/blob/main/README.pt-BR.md#equipe) do projeto.
 
 <details>
 <summary>Mais</summary>
@@ -126,7 +126,7 @@ A partir dessa investigação, planejo uma arquitetura adequada às necessidades
 
 ## Stack
 
-**Principal:** Python, Django, Wagtail, FastAPI, Go, PostgreSQL, HTMX, React, Docker Compose, GitHub Actions, Unity 6 e C#.
+**Principal:** Python, Django, Wagtail, FastAPI, Go, Rust, PostgreSQL, HTMX, React, Docker Compose, GitHub Actions, Unity 6 e C#.
 
 <details>
 <summary>Stack completa por área</summary>
@@ -151,11 +151,11 @@ A partir dessa investigação, planejo uma arquitetura adequada às necessidades
 
 <!-- Atualize esta seção sempre que mudar. Um "Agora" desatualizado pesa mais contra do que nenhum. -->
 
-- Local AI: a rodada ao vivo do app no runtime novo do llama.cpp, que liga as ferramentas de agente para o Qwen 4 e o gpt-oss, e a qualificação do servidor para produção.
-- news_portal: rodar a suíte de testes contra PostgreSQL no CI e migrar para o Wagtail 8.
-- ExoBeast: validar sessões online pela internet pública, atrás de NAT.
-- XGB_P: validação física da 3.0.0 no modo Xbox, antes da primeira release da 3.0.0.
+- Local AI: validação ponta a ponta no novo runtime do llama.cpp e qualificação do servidor.
+- news_portal: testes de integração com PostgreSQL e migração para o Wagtail 8.
+- ExoBeast: validação do multiplayer em redes reais.
+- XGB_P: validação física da candidata 3.1.0 no modo Xbox.
 
 ## Formação
 
-**Tecnólogo em Jogos Digitais**, IESB, Brasília (conclusão prevista em dezembro de 2026)
+**Tecnólogo em Jogos Digitais**, IESB, Brasília (concluído em 2026)
